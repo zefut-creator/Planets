@@ -1,5 +1,6 @@
 name: Unpack ARTURVERSE site
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths:
