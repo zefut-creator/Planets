@@ -1,0 +1,35 @@
+name: Unpack ARTURVERSE site
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ARTURVERSE_SITE.zip"
+      - ".github/workflows/unpack-arturverse.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Extract website files
+        run: |
+          mkdir -p /tmp/arturverse
+          unzip -o ARTURVERSE_SITE.zip -d /tmp/arturverse
+          cp -a /tmp/arturverse/. .
+      - name: Commit extracted site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html README_RU.txt assets/
+          if git diff --cached --quiet; then
+            echo "No extracted changes to commit"
+          else
+            git commit -m "Add ARTURVERSE website assets"
+            git push
+          fi
